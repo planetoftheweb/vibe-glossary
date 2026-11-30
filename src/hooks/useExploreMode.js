@@ -33,11 +33,15 @@ function loadMap(key) {
 }
 
 function saveSet(key, set) {
-  localStorage.setItem(key, JSON.stringify([...set]));
+  try {
+    localStorage.setItem(key, JSON.stringify([...set]));
+  } catch { /* storage blocked (Safari private mode) — stay in-memory */ }
 }
 
 function saveMap(key, map) {
-  localStorage.setItem(key, JSON.stringify(map));
+  try {
+    localStorage.setItem(key, JSON.stringify(map));
+  } catch { /* storage blocked (Safari private mode) — stay in-memory */ }
 }
 
 /**

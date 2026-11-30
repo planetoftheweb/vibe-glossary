@@ -54,7 +54,11 @@ export default function App() {
   const [missingTopic, setMissingTopic] = useState(() => unknownTopicFromWindow());
   const [showWelcome, setShowWelcome] = useState(() => {
     if (topicFromWindow() || unknownTopicFromWindow()) return false;
-    return !localStorage.getItem('vg-visited');
+    try {
+      return !localStorage.getItem('vg-visited');
+    } catch {
+      return true;
+    }
   });
   const [showCheatSheet, setShowCheatSheet] = useState(false);
   const [compareWith, setCompareWith]     = useState(null);
@@ -119,8 +123,12 @@ export default function App() {
   const authState = useAuth();
   const cloudSync = useCloudSync(authState.user, explore.snapshot, explore.importSnapshot);
   const [panelWidth, setPanelWidth] = useState(() => {
-    const saved = localStorage.getItem('vg-panel-width');
-    return saved ? Number(saved) : 40; // percent
+    try {
+      const saved = localStorage.getItem('vg-panel-width');
+      return saved ? Number(saved) : 40; // percent
+    } catch {
+      return 40;
+    }
   });
   const { containerRef, onResizeStart: handleResizeStart } = usePanelResize(setPanelWidth);
   const [showTour, setShowTour] = useState(false);
@@ -257,13 +265,19 @@ export default function App() {
     setActiveOptions(next);
   };
 
+  // Storage-blocked browsers (Safari private mode) throw on setItem; swallow so
+  // the welcome screen still dismisses.
+  const markVisited = () => {
+    try { localStorage.setItem('vg-visited', '1'); } catch { /* ignore */ }
+  };
+
   const handleEnterApp = () => {
-    localStorage.setItem('vg-visited', '1');
+    markVisited();
     setShowWelcome(false);
   };
 
   const handleStartTour = () => {
-    localStorage.setItem('vg-visited', '1');
+    markVisited();
     setShowWelcome(false);
     dismissTourOffer();
     setTimeout(() => setShowTour(true), 300);
@@ -272,14 +286,14 @@ export default function App() {
   const handleSelectCategory = (itemId) => {
     setActiveItem(itemId);
     setSiteSection('glossary');
-    localStorage.setItem('vg-visited', '1');
+    markVisited();
     setShowWelcome(false);
   };
 
   const handleSelectBuildTopic = (topicId) => {
     if (topicId) setActiveBuildTopic(topicId);
     setSiteSection('build');
-    localStorage.setItem('vg-visited', '1');
+    markVisited();
     setShowWelcome(false);
   };
 

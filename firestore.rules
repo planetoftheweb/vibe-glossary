@@ -6,6 +6,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    // categories collection is public read-only (seeded by scripts/seedFirestore.js)
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if false;
+    }
     // Each signed-in learner can read and write only their own progress backup
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;

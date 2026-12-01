@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import TopNav, {
@@ -402,5 +402,21 @@ describe('#47 topic pill does not share pixels with search', () => {
     const search = screen.getByRole('button', { name: 'Search (⌘K)' });
     expect(right.contains(search)).toBe(true);
     expect(left.contains(search)).toBe(false);
+  });
+});
+
+describe('Learning Mode helper text (#144)', () => {
+  it.each(['Learning', 'Open menu'])('uses readable helper text in %s', async (menuName) => {
+    const user = userEvent.setup();
+    render(<TopNav {...defaultProps()} />);
+
+    await user.click(screen.getByRole('button', { name: menuName }));
+
+    const row = screen.getByText('Learning Mode').closest('button');
+    const status = within(row).getByText('Quiz after every five items');
+    expect(status).toHaveClass('text-sm', 'text-zinc-500', 'dark:text-zinc-400', 'leading-normal', 'mt-0.5');
+    for (const className of ['text-xs', 'text-zinc-400', 'dark:text-zinc-500', 'leading-none']) {
+      expect(status).not.toHaveClass(className);
+    }
   });
 });

@@ -406,14 +406,20 @@ describe('#47 topic pill does not share pixels with search', () => {
 });
 
 describe('Learning Mode helper text (#144)', () => {
-  it.each(['Learning', 'Open menu'])('uses readable helper text in %s', async (menuName) => {
+  const cases = ['Learning', 'Open menu'].flatMap((menuName) => [
+    [menuName, false, { count: 0, total: 5, checkpointReady: false }, 'Quiz after every five items'],
+    [menuName, true, { count: 2, total: 5, checkpointReady: false }, '2 of 5 items until your quiz'],
+    [menuName, true, { count: 5, total: 5, checkpointReady: true }, 'Five-item quiz ready'],
+  ]);
+
+  it.each(cases)('uses readable helper text in %s with learnMode=%s and progress=%j', async (menuName, learnMode, learningProgress, text) => {
     const user = userEvent.setup();
-    render(<TopNav {...defaultProps()} />);
+    render(<TopNav {...defaultProps()} learnMode={learnMode} learningProgress={learningProgress} />);
 
     await user.click(screen.getByRole('button', { name: menuName }));
 
     const row = screen.getByText('Learning Mode').closest('button');
-    const status = within(row).getByText('Quiz after every five items');
+    const status = within(row).getByText(text);
     expect(status).toHaveClass('text-sm', 'text-zinc-500', 'dark:text-zinc-400', 'leading-normal', 'mt-0.5');
     for (const className of ['text-xs', 'text-zinc-400', 'dark:text-zinc-500', 'leading-none']) {
       expect(status).not.toHaveClass(className);

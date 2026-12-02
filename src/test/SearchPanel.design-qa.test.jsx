@@ -116,13 +116,30 @@ it('#149: both search panels wrap titles and stack categories below sm', async (
     titles.forEach((title) => {
       expect(title).not.toHaveClass('truncate');
       expect(title).toHaveClass('min-w-0', 'break-words');
-      expect(title.parentElement).toHaveClass('flex-col', 'sm:flex-row', 'sm:items-center');
-      expect(title.nextElementSibling).toHaveClass('sm:ml-auto', 'sm:shrink-0');
-      expect(title.nextElementSibling).not.toHaveClass('ml-auto');
+      expect(title.parentElement).toHaveClass('flex-col', 'sm:flex-row', 'sm:items-center', 'sm:flex-wrap');
+      expect(title.nextElementSibling).toHaveClass('sm:ml-auto', 'sm:max-w-full');
+      expect(title).toHaveClass('sm:flex-1', 'sm:basis-1/2');
+      expect(title.nextElementSibling).not.toHaveClass('ml-auto', 'sm:shrink-0');
       expect(title.closest('button')).toHaveClass('items-start', 'px-4', 'py-3', 'text-base');
     });
   }
   await user.click(screen.getAllByText('Table / Data Grid')[0]);
   expect(navProps.setActiveItem).toHaveBeenCalledWith('table');
   expect(screen.queryByLabelText('Search components and build topics')).toBeNull();
+});
+
+it('#149: long build categories can wrap without squeezing the title in narrow desktop panels', async () => {
+  const user = userEvent.setup();
+  render(<TopNav {...props()} />);
+  await openSearch(user);
+  await user.type(screen.getAllByLabelText('Search components and build topics')[0], 'Session cookies vs JWT');
+  const titles = screen.getAllByText('Session cookies vs JWT');
+  expect(titles).toHaveLength(2);
+  titles.forEach((title) => {
+    expect(title).toHaveClass('min-w-0', 'sm:flex-1', 'sm:basis-1/2');
+    expect(title.parentElement).toHaveClass('sm:flex-wrap');
+    expect(title.nextElementSibling).toHaveTextContent('Authentication and authorization');
+    expect(title.nextElementSibling).toHaveClass('min-w-0', 'break-words', 'sm:max-w-full');
+    expect(title.nextElementSibling).not.toHaveClass('sm:shrink-0');
+  });
 });

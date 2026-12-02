@@ -487,9 +487,9 @@ function SearchResultsList({ results, onSelect, maxHeight = 'max-h-80' }) {
         className="w-full flex items-start gap-3 px-4 py-3 text-base text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-left"
       >
         <div className={`mt-2 w-2.5 h-2.5 rounded-full ${colors.dot} shrink-0`} />
-        <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:gap-3">
-          <span className="min-w-0 break-words font-medium text-zinc-900 dark:text-white">{r.name}</span>
-          <span className={`min-w-0 break-words text-sm ${colors.text} sm:ml-auto sm:shrink-0`}>{r.groupName}</span>
+        <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <span className="min-w-0 sm:flex-1 sm:basis-1/2 break-words font-medium text-zinc-900 dark:text-white">{r.name}</span>
+          <span className={`min-w-0 break-words text-sm ${colors.text} sm:ml-auto sm:max-w-full`}>{r.groupName}</span>
         </div>
       </button>
     );

@@ -4,6 +4,7 @@ import {
   resolveTopicRef,
   topicHref,
   isProofLocation,
+  unknownTopicFromParsed,
 } from '../lib/topicUrl';
 
 const loc = (partial) => ({
@@ -97,5 +98,17 @@ describe('unknown topic addresses (#114)', () => {
     expect(unknownTopicFromParsed(parseTopicLocation(loc({ pathname: '/' })))).toBeNull();
     expect(unknownTopicFromParsed(parseTopicLocation(loc({ hash: '#proof=abc' })))).toBeNull();
     expect(unknownTopicFromParsed(parseTopicLocation(loc({ hash: '#main' })))).toBeNull();
+  });
+});
+
+describe('bare build routes (#150)', () => {
+  it.each(['/build', '/build/'])('resolves %s to the first build topic', (pathname) => {
+    const parsed = parseTopicLocation(loc({ pathname }));
+    expect(parsed).toEqual({ type: 'topic', section: 'build', id: 'html-tag-element-attribute' });
+    expect(resolveTopicRef(parsed)).toEqual({ section: 'build', id: 'html-tag-element-attribute' });
+    expect(unknownTopicFromParsed(parsed)).toBeNull();
+  });
+  it.each(['/glossary', '/components'])('keeps %s unchanged', (pathname) => {
+    expect(parseTopicLocation(loc({ pathname }))).toEqual({ type: 'none' });
   });
 });

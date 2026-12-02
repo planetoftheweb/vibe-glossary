@@ -309,3 +309,18 @@ describe('glossary progression navigation', () => {
     dialog.remove();
   });
 });
+
+describe('bare build entry (#150)', () => {
+  it.each([
+    ['/build', false], ['/build/', false], ['/build', true],
+  ])('opens %s with visited=%s without welcome and replaces history', async (path, visited) => {
+    if (visited) localStorage.setItem('vg-visited', '1');
+    window.history.replaceState(null, '', path);
+    const historyLength = window.history.length;
+    await act(async () => { render(<App />); });
+    expect(screen.queryByTestId('welcome-screen')).toBeNull();
+    expect(window.location.pathname).toBe('/build/html-tag-element-attribute');
+    expect(window.history.length).toBe(historyLength);
+    expect((await screen.findAllByText('Tag, element, attribute')).length).toBeGreaterThan(0);
+  });
+});

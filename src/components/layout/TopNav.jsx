@@ -309,7 +309,7 @@ function MainMenu({
             <GraduationCap size={16} />
             <div className="flex flex-col items-start min-w-0 text-left">
               <span className="font-medium">Learning Mode</span>
-              <span className="text-xs text-zinc-400 dark:text-zinc-500 leading-none mt-0.5">
+              <span className="text-sm text-zinc-500 dark:text-zinc-400 leading-normal mt-0.5">
                 {learnMode
                   ? (learningProgress?.checkpointReady
                     ? 'Five-item quiz ready'
@@ -1017,7 +1017,7 @@ export default function TopNav({
                 <GraduationCap size={16} />
                 <div className="flex flex-col items-start min-w-0 text-left">
                   <span className="font-medium">Learning Mode</span>
-                  <span className="text-xs text-zinc-400 dark:text-zinc-500 leading-none mt-0.5">
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400 leading-normal mt-0.5">
                     {learnMode
                       ? (learningProgress?.checkpointReady
                         ? 'Five-item quiz ready'

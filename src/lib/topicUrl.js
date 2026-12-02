@@ -9,7 +9,7 @@
  * ?topic=, #/glossary/:id, #particle-field. Proof links (#proof=) stay first.
  */
 import { GLOSSARY_DATA } from '../data/glossary';
-import { getBuildTopic } from '../data/buildLiteracy';
+import { BUILD_TOPIC_IDS, getBuildTopic } from '../data/buildLiteracy';
 
 function decodeSlug(value) {
   if (!value) return '';
@@ -61,6 +61,10 @@ export function parseTopicLocation(loc) {
   const glossaryId = params.get('component') || params.get('glossary') || params.get('g');
   if (buildId) return { type: 'topic', section: 'build', id: decodeSlug(buildId) };
   if (glossaryId) return { type: 'topic', section: 'glossary', id: decodeSlug(glossaryId) };
+
+  if (/^\/build\/?$/.test(location.pathname || '/')) {
+    return { type: 'topic', section: 'build', id: BUILD_TOPIC_IDS[0] };
+  }
 
   return { type: 'none' };
 }

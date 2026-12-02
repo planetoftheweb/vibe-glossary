@@ -44,7 +44,7 @@ import {
 import { decodeProof } from './lib/proof';
 import { levelFor } from './lib/scoring';
 import { goalProgress, reviewsCopy } from './lib/progressCoaching';
-import { topicFromWindow, syncTopicUrl, unknownTopicFromWindow } from './lib/topicUrl';
+import { topicFromWindow, topicHref, syncTopicUrl, unknownTopicFromWindow } from './lib/topicUrl';
 import TopicNotFound from './components/layout/TopicNotFound';
 import HoverTip from './components/ui/HoverTip';
 
@@ -187,7 +187,9 @@ export default function App() {
   useEffect(() => {
     if (showWelcome || missingTopic) return;
     const id = siteSection === 'build' ? activeBuildTopic : activeItem;
-    syncTopicUrl(siteSection, id, { replace: !urlReady.current });
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    const canonicalAnchor = currentPath === topicHref(siteSection, id) && window.location.hash && !window.location.search;
+    if (!canonicalAnchor) syncTopicUrl(siteSection, id, { replace: !urlReady.current });
     urlReady.current = true;
   }, [showWelcome, missingTopic, siteSection, activeItem, activeBuildTopic]);
 
@@ -201,6 +203,11 @@ export default function App() {
       }
       const next = topicFromWindow();
       if (!next) return;
+      // Replace legacy topic entries, but preserve demo anchors on canonical paths.
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      if (currentPath !== topicHref(next.section, next.id) || window.location.search) {
+        syncTopicUrl(next.section, next.id, { replace: true });
+      }
       setMissingTopic(null);
       if (next.section === 'build') {
         setSiteSection('build');

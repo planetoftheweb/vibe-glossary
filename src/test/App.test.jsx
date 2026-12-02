@@ -1,4 +1,4 @@
-import { render, screen, act, fireEvent } from '@testing-library/react';
+import { render, screen, act, fireEvent, waitFor } from '@testing-library/react';
 import App from '../App';
 
 // ─── Mock auth/cloud sync so tests never touch Firebase ─────────────────────
@@ -279,11 +279,16 @@ describe('glossary progression navigation', () => {
       render(<App />);
     });
 
+    const historyLength = window.history.length;
     fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(window.location.pathname).toBe('/glossary/popover');
+    expect(window.history.length).toBe(historyLength + 1);
     expect(screen.getByRole('heading', { name: 'Popover' })).toBeInTheDocument();
     expect(screen.getByText('2 of 2')).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(window.location.pathname).toBe('/glossary/modal');
+    expect(window.history.length).toBe(historyLength + 2);
     expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
     expect(screen.getByText('1 of 2')).toBeInTheDocument();
   });
@@ -307,5 +312,99 @@ describe('glossary progression navigation', () => {
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
     dialog.remove();
+  });
+});
+
+describe('bare build entry (#150)', () => {
+  it.each([
+    ['/build', false], ['/build/', false], ['/build', true],
+  ])('opens %s with visited=%s without welcome and replaces history', async (path, visited) => {
+    if (visited) localStorage.setItem('vg-visited', '1');
+    window.history.replaceState(null, '', path);
+    const historyLength = window.history.length;
+    await act(async () => { render(<App />); });
+    expect(screen.queryByTestId('welcome-screen')).toBeNull();
+    expect(window.location.pathname).toBe('/build/html-tag-element-attribute');
+    expect(window.history.length).toBe(historyLength);
+    expect((await screen.findAllByText('Tag, element, attribute')).length).toBeGreaterThan(0);
+  });
+});
+
+
+describe('build history canonicalization', () => {
+  const travel = async (direction, pathname) => {
+    await act(async () => {
+      const popped = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+      window.history[direction]();
+      await popped;
+    });
+    await waitFor(() => expect(window.location.pathname).toBe(pathname));
+  };
+
+  it.each([
+    ['focus-demo', ''], ['profile', ''], ['link-preview-demo', ''],
+    ['focus-demo', '/'], ['profile', '/'], ['link-preview-demo', '/'],
+  ])('preserves #%s with suffix "%s" through hashchange, Back and Forward', async (anchor, suffix) => {
+    const path = `/build/html-tag-element-attribute${suffix}`;
+    window.history.replaceState(null, '', '/glossary/modal');
+    window.history.pushState(null, '', path);
+    await act(async () => { render(<App />); });
+    const length = window.history.length;
+    await act(async () => {
+      const changed = new Promise(resolve => window.addEventListener('hashchange', resolve, { once: true }));
+      window.location.hash = anchor;
+      await changed;
+    });
+    expect(window.location.hash).toBe(`#${anchor}`);
+    expect(window.history.length).toBe(length + 1);
+    await travel('back', path);
+    expect(window.location.hash).toBe('');
+    await travel('forward', path);
+    expect(window.location.hash).toBe(`#${anchor}`);
+    await travel('back', path);
+    await travel('back', '/glossary/modal');
+    expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
+  });
+
+  it('preserves a trailing-slash anchor when popstate changes the selected topic', async () => {
+    const anchoredPath = '/build/html-tag-element-attribute/';
+    window.history.replaceState(null, '', '/glossary/modal');
+    window.history.pushState(null, '', `${anchoredPath}#focus-demo`);
+    window.history.pushState(null, '', '/build/particle-field');
+    await act(async () => { render(<App />); });
+    const length = window.history.length;
+    await travel('back', anchoredPath);
+    expect(window.location.hash).toBe('#focus-demo');
+    expect(screen.getAllByText('Tag, element, attribute').length).toBeGreaterThan(0);
+    expect(window.history.length).toBe(length);
+    await travel('back', '/glossary/modal');
+    await travel('forward', anchoredPath);
+    expect(window.location.hash).toBe('#focus-demo');
+    await travel('forward', '/build/particle-field');
+  });
+
+  it.each(['/build', '/build/'])('replaces %s on popstate and lets Back leave it', async (barePath) => {
+    window.history.replaceState(null, '', '/glossary/modal');
+    window.history.pushState(null, '', barePath);
+    window.history.pushState(null, '', '/build/particle-field');
+    await act(async () => { render(<App />); });
+    const length = window.history.length;
+    await travel('back', '/build/html-tag-element-attribute');
+    expect(window.history.length).toBe(length);
+    expect(screen.queryByTestId('welcome-screen')).toBeNull();
+    expect(screen.getAllByText('Tag, element, attribute').length).toBeGreaterThan(0);
+    await travel('back', '/glossary/modal');
+    expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
+    await travel('forward', '/build/html-tag-element-attribute');
+    await travel('forward', '/build/particle-field');
+  });
+
+  it('canonicalizes a popstate entry even when its topic is already selected', async () => {
+    window.history.replaceState(null, '', '/glossary/modal');
+    window.history.pushState(null, '', '/build');
+    window.history.pushState(null, '', '/build/html-tag-element-attribute');
+    await act(async () => { render(<App />); });
+    await travel('back', '/build/html-tag-element-attribute');
+    await travel('back', '/glossary/modal');
   });
 });

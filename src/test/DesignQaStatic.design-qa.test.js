@@ -162,3 +162,11 @@ describe('design QA static contracts', () => {
     expect(readFileSync(resolve('src/components/ui/PromptBuilder.jsx'), 'utf8')).toMatch(/motion-safe:animate-pulse/);
   });
 });
+
+it('#150: the static 404 links directly to Build literacy', () => {
+  const html = readFileSync(resolve('public/404.html'), 'utf8');
+  expect(html).toContain('href="/build/html-tag-element-attribute"');
+  expect(html).not.toContain('href="/build"');
+  expect(html).toContain('Browse the glossary');
+  expect(html).toContain('Browse build literacy');
+});

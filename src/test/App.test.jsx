@@ -341,9 +341,13 @@ describe('build history canonicalization', () => {
     await waitFor(() => expect(window.location.pathname).toBe(pathname));
   };
 
-  it.each(['focus-demo', 'profile', 'link-preview-demo'])('preserves #%s through hashchange, Back and Forward', async (anchor) => {
+  it.each([
+    ['focus-demo', ''], ['profile', ''], ['link-preview-demo', ''],
+    ['focus-demo', '/'], ['profile', '/'], ['link-preview-demo', '/'],
+  ])('preserves #%s with suffix "%s" through hashchange, Back and Forward', async (anchor, suffix) => {
+    const path = `/build/html-tag-element-attribute${suffix}`;
     window.history.replaceState(null, '', '/glossary/modal');
-    window.history.pushState(null, '', '/build/html-tag-element-attribute');
+    window.history.pushState(null, '', path);
     await act(async () => { render(<App />); });
     const length = window.history.length;
     await act(async () => {
@@ -353,13 +357,30 @@ describe('build history canonicalization', () => {
     });
     expect(window.location.hash).toBe(`#${anchor}`);
     expect(window.history.length).toBe(length + 1);
-    await travel('back', '/build/html-tag-element-attribute');
+    await travel('back', path);
     expect(window.location.hash).toBe('');
-    await travel('forward', '/build/html-tag-element-attribute');
+    await travel('forward', path);
     expect(window.location.hash).toBe(`#${anchor}`);
-    await travel('back', '/build/html-tag-element-attribute');
+    await travel('back', path);
     await travel('back', '/glossary/modal');
     expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
+  });
+
+  it('preserves a trailing-slash anchor when popstate changes the selected topic', async () => {
+    const anchoredPath = '/build/html-tag-element-attribute/';
+    window.history.replaceState(null, '', '/glossary/modal');
+    window.history.pushState(null, '', `${anchoredPath}#focus-demo`);
+    window.history.pushState(null, '', '/build/particle-field');
+    await act(async () => { render(<App />); });
+    const length = window.history.length;
+    await travel('back', anchoredPath);
+    expect(window.location.hash).toBe('#focus-demo');
+    expect(screen.getAllByText('Tag, element, attribute').length).toBeGreaterThan(0);
+    expect(window.history.length).toBe(length);
+    await travel('back', '/glossary/modal');
+    await travel('forward', anchoredPath);
+    expect(window.location.hash).toBe('#focus-demo');
+    await travel('forward', '/build/particle-field');
   });
 
   it.each(['/build', '/build/'])('replaces %s on popstate and lets Back leave it', async (barePath) => {

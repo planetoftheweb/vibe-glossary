@@ -44,7 +44,7 @@ import {
 import { decodeProof } from './lib/proof';
 import { levelFor } from './lib/scoring';
 import { goalProgress, reviewsCopy } from './lib/progressCoaching';
-import { topicFromWindow, syncTopicUrl, unknownTopicFromWindow } from './lib/topicUrl';
+import { topicFromWindow, topicHref, syncTopicUrl, unknownTopicFromWindow } from './lib/topicUrl';
 import TopicNotFound from './components/layout/TopicNotFound';
 import HoverTip from './components/ui/HoverTip';
 
@@ -201,8 +201,10 @@ export default function App() {
       }
       const next = topicFromWindow();
       if (!next) return;
-      // Canonicalize the entry being visited before state sync can push a URL.
-      syncTopicUrl(next.section, next.id, { replace: true });
+      // Replace legacy topic entries, but preserve demo anchors on canonical paths.
+      if (window.location.pathname !== topicHref(next.section, next.id) || window.location.search) {
+        syncTopicUrl(next.section, next.id, { replace: true });
+      }
       setMissingTopic(null);
       if (next.section === 'build') {
         setSiteSection('build');

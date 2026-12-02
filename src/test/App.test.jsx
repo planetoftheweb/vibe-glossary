@@ -341,6 +341,27 @@ describe('build history canonicalization', () => {
     await waitFor(() => expect(window.location.pathname).toBe(pathname));
   };
 
+  it.each(['focus-demo', 'profile', 'link-preview-demo'])('preserves #%s through hashchange, Back and Forward', async (anchor) => {
+    window.history.replaceState(null, '', '/glossary/modal');
+    window.history.pushState(null, '', '/build/html-tag-element-attribute');
+    await act(async () => { render(<App />); });
+    const length = window.history.length;
+    await act(async () => {
+      const changed = new Promise(resolve => window.addEventListener('hashchange', resolve, { once: true }));
+      window.location.hash = anchor;
+      await changed;
+    });
+    expect(window.location.hash).toBe(`#${anchor}`);
+    expect(window.history.length).toBe(length + 1);
+    await travel('back', '/build/html-tag-element-attribute');
+    expect(window.location.hash).toBe('');
+    await travel('forward', '/build/html-tag-element-attribute');
+    expect(window.location.hash).toBe(`#${anchor}`);
+    await travel('back', '/build/html-tag-element-attribute');
+    await travel('back', '/glossary/modal');
+    expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
+  });
+
   it.each(['/build', '/build/'])('replaces %s on popstate and lets Back leave it', async (barePath) => {
     window.history.replaceState(null, '', '/glossary/modal');
     window.history.pushState(null, '', barePath);

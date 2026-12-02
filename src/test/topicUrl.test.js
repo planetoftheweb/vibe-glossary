@@ -112,3 +112,29 @@ describe('bare build routes (#150)', () => {
     expect(parseTopicLocation(loc({ pathname }))).toEqual({ type: 'none' });
   });
 });
+
+
+describe('explicit topics on bare build routes', () => {
+  it.each(['/build', '/build/'])('preserves query and hash precedence on %s', (pathname) => {
+    for (const explicit of [
+      { search: '?topic=particle-field', section: 'build', id: 'particle-field' },
+      { search: '?b=mvp', section: 'build', id: 'mvp' },
+      { hash: '#particle-field', section: null, id: 'particle-field' },
+      { search: '?topic=nope', section: 'build', id: 'nope' },
+      { hash: '#/build/nope', section: 'build', id: 'nope' },
+      { hash: '#nope', section: null, id: 'nope' },
+    ]) {
+      const { section, id, ...address } = explicit;
+      const parsed = parseTopicLocation(loc({ pathname, ...address }));
+      expect(parsed).toEqual({ type: 'topic', section, id });
+      if (id === 'nope') expect(resolveTopicRef(parsed)).toBeNull();
+    }
+  });
+
+  it('keeps plain build anchors as unscoped anchors', () => {
+    const parsed = parseTopicLocation(loc({ hash: '#build' }));
+    expect(parsed).toEqual({ type: 'topic', section: null, id: 'build' });
+    expect(resolveTopicRef(parsed)).toBeNull();
+    expect(unknownTopicFromParsed(parsed)).toBeNull();
+  });
+});

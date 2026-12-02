@@ -201,6 +201,8 @@ export default function App() {
       }
       const next = topicFromWindow();
       if (!next) return;
+      // Canonicalize the entry being visited before state sync can push a URL.
+      syncTopicUrl(next.section, next.id, { replace: true });
       setMissingTopic(null);
       if (next.section === 'build') {
         setSiteSection('build');

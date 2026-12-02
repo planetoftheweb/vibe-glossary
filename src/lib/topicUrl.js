@@ -22,7 +22,6 @@ function decodeSlug(value) {
 
 function matchSectionPath(path) {
   const clean = String(path || '/').replace(/\/+$/, '') || '/';
-  if (clean === '/build') return { section: 'build', id: BUILD_TOPIC_IDS[0] };
   const m = clean.match(/^\/(glossary|build|components)\/([^/]+)$/);
   if (!m) return null;
   const section = m[1] === 'components' ? 'glossary' : m[1];
@@ -62,6 +61,10 @@ export function parseTopicLocation(loc) {
   const glossaryId = params.get('component') || params.get('glossary') || params.get('g');
   if (buildId) return { type: 'topic', section: 'build', id: decodeSlug(buildId) };
   if (glossaryId) return { type: 'topic', section: 'glossary', id: decodeSlug(glossaryId) };
+
+  if (/^\/build\/?$/.test(location.pathname || '/')) {
+    return { type: 'topic', section: 'build', id: BUILD_TOPIC_IDS[0] };
+  }
 
   return { type: 'none' };
 }

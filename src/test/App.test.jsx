@@ -1,4 +1,4 @@
-import { render, screen, act, fireEvent } from '@testing-library/react';
+import { render, screen, act, fireEvent, waitFor } from '@testing-library/react';
 import App from '../App';
 
 // ─── Mock auth/cloud sync so tests never touch Firebase ─────────────────────
@@ -279,11 +279,16 @@ describe('glossary progression navigation', () => {
       render(<App />);
     });
 
+    const historyLength = window.history.length;
     fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(window.location.pathname).toBe('/glossary/popover');
+    expect(window.history.length).toBe(historyLength + 1);
     expect(screen.getByRole('heading', { name: 'Popover' })).toBeInTheDocument();
     expect(screen.getByText('2 of 2')).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(window.location.pathname).toBe('/glossary/modal');
+    expect(window.history.length).toBe(historyLength + 2);
     expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
     expect(screen.getByText('1 of 2')).toBeInTheDocument();
   });
@@ -322,5 +327,42 @@ describe('bare build entry (#150)', () => {
     expect(window.location.pathname).toBe('/build/html-tag-element-attribute');
     expect(window.history.length).toBe(historyLength);
     expect((await screen.findAllByText('Tag, element, attribute')).length).toBeGreaterThan(0);
+  });
+});
+
+
+describe('build history canonicalization', () => {
+  const travel = async (direction, pathname) => {
+    await act(async () => {
+      const popped = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+      window.history[direction]();
+      await popped;
+    });
+    await waitFor(() => expect(window.location.pathname).toBe(pathname));
+  };
+
+  it.each(['/build', '/build/'])('replaces %s on popstate and lets Back leave it', async (barePath) => {
+    window.history.replaceState(null, '', '/glossary/modal');
+    window.history.pushState(null, '', barePath);
+    window.history.pushState(null, '', '/build/particle-field');
+    await act(async () => { render(<App />); });
+    const length = window.history.length;
+    await travel('back', '/build/html-tag-element-attribute');
+    expect(window.history.length).toBe(length);
+    expect(screen.queryByTestId('welcome-screen')).toBeNull();
+    expect(screen.getAllByText('Tag, element, attribute').length).toBeGreaterThan(0);
+    await travel('back', '/glossary/modal');
+    expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
+    await travel('forward', '/build/html-tag-element-attribute');
+    await travel('forward', '/build/particle-field');
+  });
+
+  it('canonicalizes a popstate entry even when its topic is already selected', async () => {
+    window.history.replaceState(null, '', '/glossary/modal');
+    window.history.pushState(null, '', '/build');
+    window.history.pushState(null, '', '/build/html-tag-element-attribute');
+    await act(async () => { render(<App />); });
+    await travel('back', '/build/html-tag-element-attribute');
+    await travel('back', '/glossary/modal');
   });
 });

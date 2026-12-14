@@ -62,27 +62,34 @@ export default function ScoreBreakdownModal({
       <div className="w-full max-w-3xl max-h-[94vh] bg-white dark:bg-zinc-950 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
 
         {/* Header */}
-        <div className="shrink-0 flex items-start justify-between gap-3 px-5 lg:px-7 py-5 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
-          <div className="flex items-start gap-3 min-w-0">
+        <div className="shrink-0 flex flex-wrap items-start gap-3 px-5 lg:px-7 py-5 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
+          <div className="flex flex-1 items-start gap-3 min-w-0">
             <div className="shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 shadow">
               <Sparkles size={24} className="text-white" />
             </div>
-            <div className="min-w-0">
-              <h2 className="text-2xl lg:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+            <div className="min-w-0 flex-1">
+              <h2 className="break-words text-2xl lg:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                 VibeScore: {total}
               </h2>
-              <p className="text-base lg:text-lg text-zinc-500 dark:text-zinc-400">
+              <p className="break-words text-base lg:text-lg text-zinc-500 dark:text-zinc-400">
                 {level.current.label} · {level.current.blurb}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={onClose}
+            className="ml-auto shrink-0 sm:order-2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+            aria-label="Close score breakdown"
+          >
+            <X size={20} />
+          </button>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:order-1">
             {onOpenProof && (
               <button
                 type="button"
                 onClick={onOpenProof}
                 data-tour="class-proof"
-                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
                   classGoal.met
                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'
                     : 'bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20'
@@ -106,13 +113,6 @@ export default function ScoreBreakdownModal({
                 />
               </span>
             )}
-            <button
-              onClick={onClose}
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
-              aria-label="Close score breakdown"
-            >
-              <X size={20} />
-            </button>
           </div>
         </div>
 

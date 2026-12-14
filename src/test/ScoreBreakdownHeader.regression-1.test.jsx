@@ -5,20 +5,20 @@ import { levelFor } from '../lib/scoring';
 describe('#152 VibeScore header on narrow screens', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('wraps actions separately from the readable title and first-row Close', () => {
-    const breakdown = { total: 1, visited: 1, used: 0, passed: 0, mastered: 0, retained: 0, pathBonus: 0 };
+  it.each([1, 250, 1250])('keeps whole title words and first-row Close separate from actions for score %i', (total) => {
+    const breakdown = { total, visited: total, used: 0, passed: 0, mastered: 0, retained: 0, pathBonus: 0 };
     render(
       <ScoreBreakdownModal
         isOpen
         onClose={() => {}}
         onOpenProof={() => {}}
-        score={{ total: 1, glossary: breakdown, build: { ...breakdown, total: 0, visited: 0 } }}
-        level={levelFor(1)}
+        score={{ total, glossary: breakdown, build: { ...breakdown, total: 0, visited: 0 } }}
+        level={levelFor(total)}
       />
     );
 
-    const heading = screen.getByRole('heading', { name: 'VibeScore: 1' });
-    const proof = screen.getByRole('button', { name: 'Class proof' });
+    const heading = screen.getByRole('heading', { name: `VibeScore: ${total}` });
+    const proof = screen.getByRole('button', { name: total >= 250 ? 'Get class proof link' : 'Class proof' });
     const share = screen.getByRole('button', { name: 'Share score' });
     const close = screen.getByRole('button', { name: 'Close score breakdown' });
     const actions = proof.parentElement;
@@ -27,13 +27,18 @@ describe('#152 VibeScore header on narrow screens', () => {
     expect(header).toHaveClass('flex-wrap');
     expect(header).toContainElement(heading);
     expect(close.parentElement).toBe(header);
-    expect(actions).toHaveClass('w-full', 'flex-wrap', 'sm:w-auto');
+    expect(actions).toHaveClass('w-full', 'flex-wrap', 'md:w-auto', 'md:order-1');
+    expect(actions).not.toHaveClass('sm:w-auto');
+    expect(actions).not.toHaveClass('sm:order-1');
     expect(actions).toContainElement(share);
     expect(actions).not.toContainElement(close);
-    expect(close).toHaveClass('ml-auto', 'shrink-0', 'min-w-[44px]');
-    expect(heading).toHaveClass('break-words');
-    expect(heading.nextElementSibling).toHaveClass('break-words');
+    expect(close).toHaveClass('ml-auto', 'shrink-0', 'min-w-[44px]', 'md:order-2');
+    expect(close).not.toHaveClass('sm:order-2');
+    expect(heading.parentElement.parentElement).toHaveClass('md:min-w-72');
     for (const text of [heading, heading.nextElementSibling]) {
+      expect(text).toHaveClass('break-normal');
+      expect(text).not.toHaveClass('break-words');
+      expect(text).not.toHaveClass('break-all');
       expect(text).not.toHaveClass('truncate');
       expect(text).not.toHaveClass('whitespace-nowrap');
     }

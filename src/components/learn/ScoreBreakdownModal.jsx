@@ -63,27 +63,27 @@ export default function ScoreBreakdownModal({
 
         {/* Header */}
         <div className="shrink-0 flex flex-wrap items-start gap-3 px-5 lg:px-7 py-5 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
-          <div className="flex flex-1 items-start gap-3 min-w-0">
+          <div className="flex flex-1 items-start gap-3 min-w-0 md:min-w-72">
             <div className="shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 shadow">
               <Sparkles size={24} className="text-white" />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="break-words text-2xl lg:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+              <h2 className="break-normal text-2xl lg:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                 VibeScore: {total}
               </h2>
-              <p className="break-words text-base lg:text-lg text-zinc-500 dark:text-zinc-400">
+              <p className="break-normal text-base lg:text-lg text-zinc-500 dark:text-zinc-400">
                 {level.current.label} · {level.current.blurb}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="ml-auto shrink-0 sm:order-2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+            className="ml-auto shrink-0 md:order-2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
             aria-label="Close score breakdown"
           >
             <X size={20} />
           </button>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:order-1">
+          <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:order-1">
             {onOpenProof && (
               <button
                 type="button"

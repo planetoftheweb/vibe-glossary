@@ -83,7 +83,7 @@ export default function ScoreBreakdownModal({
           >
             <X size={20} />
           </button>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:order-1">
+          <div className="relative flex w-full flex-wrap items-center gap-2 sm:w-auto sm:order-1">
             {onOpenProof && (
               <button
                 type="button"
@@ -100,7 +100,7 @@ export default function ScoreBreakdownModal({
               </button>
             )}
             {total > 0 && (
-              <span data-tour="share-score">
+              <span data-tour="share-score" className="[&>div]:static [&_[role=dialog]]:max-w-full sm:[&>div]:relative sm:[&_[role=dialog]]:max-w-none">
                 <ShareAchievement
                   achievement={{
                     kind: 'vibe-score',

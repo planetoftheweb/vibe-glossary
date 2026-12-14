@@ -63,7 +63,7 @@ export default function ScoreBreakdownModal({
 
         {/* Header */}
         <div className="shrink-0 flex flex-wrap items-start gap-3 px-5 lg:px-7 py-5 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
-          <div className="flex flex-1 items-start gap-3 min-w-0 md:min-w-72">
+          <div className="flex flex-1 items-start gap-2 md:gap-3 min-w-0 md:min-w-72">
             <div className="shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 shadow">
               <Sparkles size={24} className="text-white" />
             </div>

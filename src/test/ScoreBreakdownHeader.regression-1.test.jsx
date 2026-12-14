@@ -34,7 +34,9 @@ describe('#152 VibeScore header on narrow screens', () => {
     expect(actions).not.toContainElement(close);
     expect(close).toHaveClass('ml-auto', 'shrink-0', 'min-w-[44px]', 'md:order-2');
     expect(close).not.toHaveClass('sm:order-2');
-    expect(heading.parentElement.parentElement).toHaveClass('md:min-w-72');
+    const titleGroup = heading.parentElement.parentElement;
+    expect(titleGroup).toHaveClass('gap-2', 'md:gap-3', 'md:min-w-72');
+    expect(titleGroup).not.toHaveClass('gap-3');
     for (const text of [heading, heading.nextElementSibling]) {
       expect(text).toHaveClass('break-normal');
       expect(text).not.toHaveClass('break-words');

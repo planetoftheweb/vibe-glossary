@@ -59,11 +59,68 @@ describe('#152 VibeScore header on narrow screens', () => {
     expect(proof).toHaveAttribute('data-tour', 'class-proof');
     expect(share.closest('[data-tour]')).toHaveAttribute('data-tour', 'share-score');
 
+    close.focus();
     media.matches = !wide;
     act(() => changeBreakpoint());
     const movedClose = screen.getByRole('button', { name: 'Close score breakdown' });
+    expect(movedClose).toBe(close);
+    expect(movedClose).toHaveFocus();
+    expect(screen.getAllByRole('button', { name: 'Close score breakdown' })).toHaveLength(1);
     expect(wide ? movedClose.nextElementSibling : actions.nextElementSibling).toBe(wide ? actions : movedClose);
+
+    share.focus();
+    media.matches = wide;
+    act(() => changeBreakpoint());
+    expect(screen.getByRole('button', { name: 'Share score' })).toBe(share);
+    expect(share).toHaveFocus();
+
+    fireEvent.click(share);
+    const message = screen.getByRole('textbox', { name: 'Share message' });
+    fireEvent.change(message, { target: { value: 'My edited score message' } });
+    message.focus();
+    media.matches = !wide;
+    act(() => changeBreakpoint());
+    expect(screen.getByRole('textbox', { name: 'Share message' })).toBe(message);
+    expect(message).toHaveValue('My edited score message');
+    expect(message).toHaveFocus();
   });
+
+  it.each(['legacy', 'missing', 'throws'])(
+    'mounts safely with %s media query listeners even while closed', (api) => {
+      let changeBreakpoint;
+      const media = {
+        matches: false,
+        ...(api === 'legacy' ? {
+          addListener: vi.fn(callback => { changeBreakpoint = callback; }),
+          removeListener: vi.fn(),
+        } : api === 'throws' ? {
+          addEventListener: vi.fn(() => { throw new Error('Unsupported listener'); }),
+        } : {}),
+      };
+      vi.stubGlobal('matchMedia', vi.fn(() => media));
+      const breakdown = { total: 250, visited: 250, used: 0, passed: 0, mastered: 0, retained: 0, pathBonus: 0 };
+      const props = {
+        onClose: vi.fn(), onOpenProof: vi.fn(),
+        score: { total: 250, glossary: breakdown, build: { ...breakdown, total: 0, visited: 0 } },
+        level: levelFor(250),
+      };
+      const { rerender, unmount } = render(<ScoreBreakdownModal {...props} isOpen={false} />);
+      expect(screen.queryByRole('heading', { name: /VibeScore:/ })).not.toBeInTheDocument();
+      rerender(<ScoreBreakdownModal {...props} isOpen />);
+      const close = screen.getByRole('button', { name: 'Close score breakdown' });
+      const actions = screen.getByRole('button', { name: 'Get class proof link' }).parentElement;
+      expect(close.nextElementSibling).toBe(actions);
+      if (api === 'legacy') {
+        close.focus();
+        media.matches = true;
+        act(() => changeBreakpoint());
+        expect(actions.nextElementSibling).toBe(close);
+        expect(close).toHaveFocus();
+      }
+      unmount();
+      if (api === 'legacy') expect(media.removeListener).toHaveBeenCalledWith(changeBreakpoint);
+    }
+  );
 
   it('bounds the share menu to the card with scrolling when the class goal is met', () => {
     vi.stubGlobal('navigator', { share: vi.fn() });

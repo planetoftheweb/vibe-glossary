@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   X, Sparkles, Eye, ClipboardCopy, GraduationCap, Award, Repeat, Info,
   ShieldCheck, ArrowRight, Target, BookOpenCheck, CheckCircle,
@@ -26,6 +26,59 @@ export default function ScoreBreakdownModal({
   learningProgress,
 }) {
   const [selectedLevelId, setSelectedLevelId] = useState(null);
+  const [wideHeader, setWideHeader] = useState(() => {
+    try {
+      return window.matchMedia?.('(min-width: 768px)').matches || false;
+    } catch {
+      return false;
+    }
+  });
+  const cardRef = useRef(null);
+  const headerRef = useRef(null);
+  const headerFocusRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      const media = window.matchMedia?.('(min-width: 768px)');
+      if (!media) return;
+      const updateHeader = () => {
+        headerFocusRef.current = headerRef.current?.contains(document.activeElement)
+          ? document.activeElement
+          : null;
+        setWideHeader(media.matches);
+      };
+      updateHeader();
+      if (typeof media.addEventListener === 'function') media.addEventListener('change', updateHeader);
+      else if (typeof media.addListener === 'function') media.addListener(updateHeader);
+      return () => {
+        if (typeof media.removeEventListener === 'function') media.removeEventListener('change', updateHeader);
+        else if (typeof media.removeListener === 'function') media.removeListener(updateHeader);
+      };
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    // Moving a focused DOM node can blur it even when React preserves its key.
+    if (headerFocusRef.current?.isConnected) headerFocusRef.current.focus({ preventScroll: true });
+    headerFocusRef.current = null;
+  }, [wideHeader]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const updateShareTop = () => {
+      cardRef.current?.style.setProperty('--score-header-height', `${headerRef.current?.offsetHeight || 0}px`);
+    };
+    updateShareTop();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateShareTop);
+    if (headerRef.current) observer?.observe(headerRef.current);
+    window.addEventListener('resize', updateShareTop);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateShareTop);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -54,66 +107,76 @@ export default function ScoreBreakdownModal({
     ? 0
     : Math.max(0, (learningProgress?.total || 5) - (learningProgress?.count || 0));
 
+  const closeButton = (
+    <button
+      key="close"
+      type="button"
+      onClick={onClose}
+      className="inline-flex ml-auto shrink-0 items-center justify-center min-w-[44px] min-h-[44px] p-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+      aria-label="Close score breakdown"
+    >
+      <X size={20} />
+    </button>
+  );
+
+  const headerActions = (
+    <div key="actions" className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+      {onOpenProof && (
+        <button
+          type="button"
+          onClick={onOpenProof}
+          data-tour="class-proof"
+          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+            classGoal.met
+              ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'
+              : 'bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20'
+          }`}
+        >
+          <ShieldCheck size={14} />
+          {classGoal.met ? 'Get class proof link' : 'Class proof'}
+        </button>
+      )}
+      {total > 0 && (
+        // Keep the scrollable share menu below the header, inside the card.
+        <span data-tour="share-score" className="[&>div]:static [&_[role=dialog]]:inset-x-4 [&_[role=dialog]]:top-[calc(var(--score-header-height)_+_0.5rem)] [&_[role=dialog]]:mt-0 [&_[role=dialog]]:ml-auto [&_[role=dialog]]:w-auto [&_[role=dialog]]:max-w-[22rem] [&_[role=dialog]]:max-h-[calc(100%_-_var(--score-header-height)_-_1.5rem)] [&_[role=dialog]]:overflow-y-auto">
+          <ShareAchievement
+            achievement={{
+              kind: 'vibe-score',
+              score: total,
+              level: level.current.label,
+            }}
+            size="sm"
+            align="right"
+            label="Share score"
+          />
+        </span>
+      )}
+    </div>
+  );
+
   return (
     <div
       onClick={handleBackdrop}
       className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 lg:p-8 animate-fade-in"
     >
-      <div className="w-full max-w-3xl max-h-[94vh] bg-white dark:bg-zinc-950 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+      <div ref={cardRef} className="relative w-full max-w-3xl max-h-[94vh] bg-white dark:bg-zinc-950 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
 
         {/* Header */}
-        <div className="shrink-0 flex items-start justify-between gap-3 px-5 lg:px-7 py-5 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
-          <div className="flex items-start gap-3 min-w-0">
+        <div ref={headerRef} className="shrink-0 flex flex-wrap items-start gap-3 px-5 lg:px-7 py-5 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
+          <div className="flex flex-1 items-start gap-2 md:gap-3 min-w-0 md:min-w-72">
             <div className="shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 shadow">
               <Sparkles size={24} className="text-white" />
             </div>
-            <div className="min-w-0">
-              <h2 className="text-2xl lg:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+            <div className="min-w-0 flex-1">
+              <h2 className="break-normal text-2xl lg:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                 VibeScore: {total}
               </h2>
-              <p className="text-base lg:text-lg text-zinc-500 dark:text-zinc-400">
+              <p className="break-normal text-base lg:text-lg text-zinc-500 dark:text-zinc-400">
                 {level.current.label} · {level.current.blurb}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {onOpenProof && (
-              <button
-                type="button"
-                onClick={onOpenProof}
-                data-tour="class-proof"
-                className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-                  classGoal.met
-                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'
-                    : 'bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20'
-                }`}
-              >
-                <ShieldCheck size={14} />
-                {classGoal.met ? 'Get class proof link' : 'Class proof'}
-              </button>
-            )}
-            {total > 0 && (
-              <span data-tour="share-score">
-                <ShareAchievement
-                  achievement={{
-                    kind: 'vibe-score',
-                    score: total,
-                    level: level.current.label,
-                  }}
-                  size="sm"
-                  align="right"
-                  label="Share score"
-                />
-              </span>
-            )}
-            <button
-              onClick={onClose}
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
-              aria-label="Close score breakdown"
-            >
-              <X size={20} />
-            </button>
-          </div>
+          {wideHeader ? [headerActions, closeButton] : [closeButton, headerActions]}
         </div>
 
         {/* Body */}

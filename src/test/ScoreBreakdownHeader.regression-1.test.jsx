@@ -3,6 +3,8 @@ import ScoreBreakdownModal from '../components/learn/ScoreBreakdownModal';
 import { levelFor } from '../lib/scoring';
 
 describe('#152 VibeScore header on narrow screens', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it('wraps actions separately from the readable title and first-row Close', () => {
     const breakdown = { total: 1, visited: 1, used: 0, passed: 0, mastered: 0, retained: 0, pathBonus: 0 };
     render(
@@ -42,29 +44,39 @@ describe('#152 VibeScore header on narrow screens', () => {
     expect(share.closest('[data-tour]')).toHaveAttribute('data-tour', 'share-score');
   });
 
-  it('anchors the mobile share popover to the actions row and caps it within that row', () => {
-    const breakdown = { total: 1, visited: 1, used: 0, passed: 0, mastered: 0, retained: 0, pathBonus: 0 };
+  it('bounds the share menu to the card with scrolling when the class goal is met', () => {
+    vi.stubGlobal('navigator', { share: vi.fn() });
+    const breakdown = { total: 200, visited: 200, used: 0, passed: 0, mastered: 0, retained: 0, pathBonus: 0 };
     render(
       <ScoreBreakdownModal
         isOpen
         onClose={() => {}}
         onOpenProof={() => {}}
-        score={{ total: 1, glossary: breakdown, build: { ...breakdown, total: 0, visited: 0 } }}
-        level={levelFor(1)}
+        score={{ total: 200, glossary: breakdown, build: { ...breakdown, total: 0, visited: 0 } }}
+        level={levelFor(200)}
       />
     );
 
     const share = screen.getByRole('button', { name: 'Share score' });
     const wrapper = share.closest('[data-tour="share-score"]');
-    const actions = screen.getByRole('button', { name: 'Class proof' }).parentElement;
-    expect(actions).toHaveClass('relative', 'w-full');
-    expect(wrapper).toHaveClass('[&>div]:static', '[&_[role=dialog]]:max-w-full');
-    expect(wrapper).toHaveClass('sm:[&>div]:relative', 'sm:[&_[role=dialog]]:max-w-none');
+    const actions = screen.getByRole('button', { name: 'Get class proof link' }).parentElement;
+    const card = actions.parentElement.parentElement;
+    expect(card).toHaveClass('relative', 'overflow-hidden');
+    expect(actions).not.toHaveClass('relative');
+    expect(wrapper).toHaveClass(
+      '[&>div]:static', '[&_[role=dialog]]:inset-x-4', '[&_[role=dialog]]:top-4',
+      '[&_[role=dialog]]:mt-0', '[&_[role=dialog]]:ml-auto',
+      '[&_[role=dialog]]:w-auto', '[&_[role=dialog]]:max-w-[22rem]',
+      '[&_[role=dialog]]:max-h-[calc(100%_-_2rem)]', '[&_[role=dialog]]:overflow-y-auto',
+    );
 
     fireEvent.click(share);
     const popover = screen.getByRole('dialog', { name: 'Share your achievement' });
     expect(wrapper).toContainElement(popover);
     expect(popover).toHaveClass('absolute', 'right-0');
+    expect(screen.getByRole('button', { name: 'Copy text + link' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Open device share menu' })).toBeVisible();
+    expect(navigator.share).not.toHaveBeenCalled();
     expect(screen.getByRole('textbox', { name: 'Share message' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Share to X', exact: true })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Share to LinkedIn', exact: true })).toBeVisible();

@@ -59,7 +59,7 @@ export default function ScoreBreakdownModal({
       onClick={handleBackdrop}
       className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 lg:p-8 animate-fade-in"
     >
-      <div className="w-full max-w-3xl max-h-[94vh] bg-white dark:bg-zinc-950 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[94vh] bg-white dark:bg-zinc-950 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col overflow-hidden">
 
         {/* Header */}
         <div className="shrink-0 flex flex-wrap items-start gap-3 px-5 lg:px-7 py-5 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
@@ -83,7 +83,7 @@ export default function ScoreBreakdownModal({
           >
             <X size={20} />
           </button>
-          <div className="relative flex w-full flex-wrap items-center gap-2 sm:w-auto sm:order-1">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:order-1">
             {onOpenProof && (
               <button
                 type="button"
@@ -100,7 +100,8 @@ export default function ScoreBreakdownModal({
               </button>
             )}
             {total > 0 && (
-              <span data-tour="share-score" className="[&>div]:static [&_[role=dialog]]:max-w-full sm:[&>div]:relative sm:[&_[role=dialog]]:max-w-none">
+              // Anchor the share menu to the card so its footer can scroll on short screens.
+              <span data-tour="share-score" className="[&>div]:static [&_[role=dialog]]:inset-x-4 [&_[role=dialog]]:top-4 [&_[role=dialog]]:mt-0 [&_[role=dialog]]:ml-auto [&_[role=dialog]]:w-auto [&_[role=dialog]]:max-w-[22rem] [&_[role=dialog]]:max-h-[calc(100%_-_2rem)] [&_[role=dialog]]:overflow-y-auto">
                 <ShareAchievement
                   achievement={{
                     kind: 'vibe-score',

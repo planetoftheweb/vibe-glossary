@@ -425,7 +425,7 @@ export default function WelcomeScreen({ onEnter, onSelectCategory, onSelectBuild
                     <div className={`p-2.5 rounded-xl bg-gradient-to-br ${card.color} shadow-lg`}>
                       <Icon size={20} className="text-white" />
                     </div>
-                    <span className="text-xs font-bold text-zinc-600 bg-zinc-800 px-2 py-1 rounded-full">
+                    <span className="text-xs font-bold text-zinc-400 bg-zinc-800 px-2 py-1 rounded-full">
                       {(CATEGORY_ITEM_COUNT[card.id] ?? card.count)} components
                     </span>
                   </div>
@@ -471,7 +471,7 @@ export default function WelcomeScreen({ onEnter, onSelectCategory, onSelectBuild
                     <div className={`p-2.5 rounded-xl bg-gradient-to-br ${visual.color} shadow-lg`}>
                       <Icon size={20} className="text-white" />
                     </div>
-                    <span className="text-xs font-bold text-zinc-600 bg-zinc-800 px-2 py-1 rounded-full">
+                    <span className="text-xs font-bold text-zinc-400 bg-zinc-800 px-2 py-1 rounded-full">
                       {topicCount} topics
                     </span>
                   </div>
@@ -493,7 +493,7 @@ export default function WelcomeScreen({ onEnter, onSelectCategory, onSelectBuild
               </div>
               <div>
                 <p className="font-bold text-zinc-300 group-hover:text-white transition-colors">Open Full App</p>
-                <p className="text-xs text-zinc-600 mt-1">Use the top nav to switch sections</p>
+                <p className="text-xs text-zinc-400 mt-1">Use the top nav to switch sections</p>
               </div>
             </button>
           </div>
@@ -522,7 +522,7 @@ export default function WelcomeScreen({ onEnter, onSelectCategory, onSelectBuild
         </div>
       </section>
 
-      <p className="relative z-10 text-center text-xs text-zinc-600 pb-8">
+      <p className="relative z-10 text-center text-xs text-zinc-400 pb-8">
         Press <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 font-mono text-xs">⌘K</kbd> anytime to search components
       </p>
     </div>

@@ -115,10 +115,10 @@ describe('search close focus (#156)', () => {
     control.remove();
   });
 
-  it.each(['role', 'aria-modal', 'backdrop'])('Escape belongs to an open %s modal', async (kind) => {
+  it.each(['aria-modal', 'backdrop'])('Escape belongs to an open %s modal', async (kind) => {
     const { user } = await setup();
     const modal = document.createElement('div');
-    if (kind === 'role') modal.setAttribute('role', 'dialog');
+    modal.style.position = 'fixed';
     if (kind === 'aria-modal') modal.setAttribute('aria-modal', 'true');
     if (kind === 'backdrop') modal.className = 'fixed inset-0 backdrop-blur-sm';
     document.body.append(modal);
@@ -128,19 +128,40 @@ describe('search close focus (#156)', () => {
     modal.remove();
   });
 
-  it.each(['decoration', 'hidden dialog'])('ignores a %s when closing Search', async (kind) => {
+  it.each(['decoration', 'hidden dialog', 'inline modal', 'nonmodal dialog'])('ignores a %s when closing Search', async (kind) => {
     const { user } = await setup();
     const layer = document.createElement('div');
     if (kind === 'decoration') layer.className = 'fixed inset-0 pointer-events-none';
     else {
       layer.setAttribute('role', 'dialog');
-      layer.hidden = true;
+      if (kind === 'hidden dialog') layer.hidden = true;
+      else layer.setAttribute('aria-modal', kind === 'inline modal' ? 'true' : 'false');
     }
     document.body.append(layer);
     await user.keyboard('{Escape}');
     closed();
     expect(trigger()).toHaveFocus();
     layer.remove();
+  });
+
+  it('preserves focus ownership when a dropdown handler unmounts its focused item', async () => {
+    const { user } = await setup();
+    const item = document.createElement('button');
+    document.body.append(item);
+    item.focus();
+    const closeDropdown = (event) => {
+      if (event.key === 'Escape') item.remove();
+    };
+    document.addEventListener('keydown', closeDropdown);
+    try {
+      await user.keyboard('{Escape}');
+      closed();
+      expect(trigger()).not.toHaveFocus();
+      expect(trigger(true)).not.toHaveFocus();
+    } finally {
+      document.removeEventListener('keydown', closeDropdown);
+      item.remove();
+    }
   });
 
   it('respects an Escape event already handled by another layer', async () => {

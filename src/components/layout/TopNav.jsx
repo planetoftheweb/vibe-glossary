@@ -787,6 +787,10 @@ export default function TopNav({
   }, [searchOpen]);
 
   useEffect(() => {
+    let escapeFocus = null;
+    const captureEscapeFocus = (e) => {
+      if (e.key === 'Escape') escapeFocus = document.activeElement;
+    };
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
@@ -796,16 +800,17 @@ export default function TopNav({
       if (e.key === 'Escape') {
         // Legacy modals use full-screen backdrops without dialog semantics.
         const modal = [...document.querySelectorAll(
-          '[aria-modal="true"], [role="dialog"], .fixed.inset-0[class*="backdrop-blur"]'
+          '[aria-modal="true"], .fixed.inset-0[class*="backdrop-blur"]'
         )].some(element => {
           const style = window.getComputedStyle(element);
-          return !element.closest('[hidden], [aria-hidden="true"]') &&
+          return style.position === 'fixed' &&
+            !element.closest('[hidden], [aria-hidden="true"]') &&
             style.display !== 'none' && style.visibility !== 'hidden';
         });
         if (e.defaultPrevented || modal) return;
         setOpenDropdown(null);
         if (searchOpenRef.current) {
-          const active = document.activeElement;
+          const active = escapeFocus;
           if (active === document.body || active?.closest('[data-search-root]')) {
             closeSearchAndRestoreFocus();
           } else {
@@ -815,8 +820,12 @@ export default function TopNav({
         }
       }
     };
+    window.addEventListener('keydown', captureEscapeFocus, true);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', captureEscapeFocus, true);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [searchInputRef]);
 
   return (

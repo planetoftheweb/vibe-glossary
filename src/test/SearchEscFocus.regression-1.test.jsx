@@ -104,6 +104,53 @@ describe('search close focus (#156)', () => {
     expect(trigger(true)).not.toHaveFocus();
   });
 
+  it('Escape after keyboard focus leaves Search preserves the current control', async () => {
+    const { user } = await setup();
+    const control = document.createElement('button');
+    document.body.append(control);
+    control.focus();
+    await user.keyboard('{Escape}');
+    closed();
+    expect(control).toHaveFocus();
+    control.remove();
+  });
+
+  it.each(['role', 'aria-modal', 'backdrop'])('Escape belongs to an open %s modal', async (kind) => {
+    const { user } = await setup();
+    const modal = document.createElement('div');
+    if (kind === 'role') modal.setAttribute('role', 'dialog');
+    if (kind === 'aria-modal') modal.setAttribute('aria-modal', 'true');
+    if (kind === 'backdrop') modal.className = 'fixed inset-0 backdrop-blur-sm';
+    document.body.append(modal);
+    await user.keyboard('{Escape}');
+    expect(input()).toBeInTheDocument();
+    expect(document.activeElement).toHaveAttribute('aria-label', 'Search components and build topics');
+    modal.remove();
+  });
+
+  it.each(['decoration', 'hidden dialog'])('ignores a %s when closing Search', async (kind) => {
+    const { user } = await setup();
+    const layer = document.createElement('div');
+    if (kind === 'decoration') layer.className = 'fixed inset-0 pointer-events-none';
+    else {
+      layer.setAttribute('role', 'dialog');
+      layer.hidden = true;
+    }
+    document.body.append(layer);
+    await user.keyboard('{Escape}');
+    closed();
+    expect(trigger()).toHaveFocus();
+    layer.remove();
+  });
+
+  it('respects an Escape event already handled by another layer', async () => {
+    await setup();
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    event.preventDefault();
+    fireEvent(input(), event);
+    expect(input()).toBeInTheDocument();
+  });
+
   it('Escape with Search closed leaves focus alone', async () => {
     const user = userEvent.setup();
     render(<TopNav {...props()} />);

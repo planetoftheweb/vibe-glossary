@@ -562,7 +562,11 @@ export default function TopNav({
 
   useEffect(() => {
     searchOpenRef.current = searchOpen;
-    if (searchOpen || !restoreSearchFocusRef.current) return;
+    if (searchOpen) {
+      restoreSearchFocusRef.current = false;
+      return;
+    }
+    if (!restoreSearchFocusRef.current) return;
     restoreSearchFocusRef.current = false;
     const button = typeof window.matchMedia === 'function'
       ? (window.matchMedia('(min-width: 768px)').matches
@@ -790,8 +794,25 @@ export default function TopNav({
         setTimeout(() => searchInputRef.current?.focus(), 50);
       }
       if (e.key === 'Escape') {
+        // Legacy modals use full-screen backdrops without dialog semantics.
+        const modal = [...document.querySelectorAll(
+          '[aria-modal="true"], [role="dialog"], .fixed.inset-0[class*="backdrop-blur"]'
+        )].some(element => {
+          const style = window.getComputedStyle(element);
+          return !element.closest('[hidden], [aria-hidden="true"]') &&
+            style.display !== 'none' && style.visibility !== 'hidden';
+        });
+        if (e.defaultPrevented || modal) return;
         setOpenDropdown(null);
-        if (searchOpenRef.current) closeSearchAndRestoreFocus();
+        if (searchOpenRef.current) {
+          const active = document.activeElement;
+          if (active === document.body || active?.closest('[data-search-root]')) {
+            closeSearchAndRestoreFocus();
+          } else {
+            setSearchOpen(false);
+            setSearchTerm('');
+          }
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);

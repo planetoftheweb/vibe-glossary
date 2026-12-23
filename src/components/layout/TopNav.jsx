@@ -549,6 +549,27 @@ export default function TopNav({
   const [openDropdown, setOpenDropdown] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const desktopSearchButtonRef = useRef(null);
+  const mobileSearchButtonRef = useRef(null);
+  const searchOpenRef = useRef(false);
+  const restoreSearchFocusRef = useRef(false);
+
+  const closeSearchAndRestoreFocus = () => {
+    restoreSearchFocusRef.current = true;
+    setSearchOpen(false);
+    setSearchTerm('');
+  };
+
+  useEffect(() => {
+    searchOpenRef.current = searchOpen;
+    if (searchOpen || !restoreSearchFocusRef.current) return;
+    restoreSearchFocusRef.current = false;
+    const button = typeof window.matchMedia === 'function'
+      ? (window.matchMedia('(min-width: 768px)').matches
+        ? desktopSearchButtonRef.current : mobileSearchButtonRef.current)
+      : (desktopSearchButtonRef.current || mobileSearchButtonRef.current);
+    button?.focus({ focusVisible: true });
+  }, [searchOpen]);
   const [showScoreStoragePrompt, setShowScoreStoragePrompt] = useState(false);
   const [userMenuPreferredMode, setUserMenuPreferredMode] = useState(null);
   const scoreStorageUsage = useRef({ lastKey: null, count: 0 });
@@ -770,8 +791,7 @@ export default function TopNav({
       }
       if (e.key === 'Escape') {
         setOpenDropdown(null);
-        setSearchOpen(false);
-        setSearchTerm('');
+        if (searchOpenRef.current) closeSearchAndRestoreFocus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -1091,7 +1111,7 @@ export default function TopNav({
               />
               <button
                 type="button"
-                onClick={() => { setSearchOpen(false); setSearchTerm(''); }}
+                onClick={closeSearchAndRestoreFocus}
                 className="group absolute right-0 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
                 aria-label="Close search"
               >
@@ -1111,6 +1131,7 @@ export default function TopNav({
               data-search-root
               data-tour="search"
               className="group relative hidden md:flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-2.5 py-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors"
+              ref={desktopSearchButtonRef}
               aria-label="Search (⌘K)"
             >
               <Search size={20} />
@@ -1124,6 +1145,7 @@ export default function TopNav({
             onClick={() => { setSearchOpen(!searchOpen); setTimeout(() => searchInputRef.current?.focus(), 50); }}
             data-search-root
             className="group relative md:hidden flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors"
+            ref={mobileSearchButtonRef}
             aria-label="Search"
           >
             <Search size={20} />
@@ -1299,7 +1321,7 @@ export default function TopNav({
             />
             <button
               type="button"
-              onClick={() => { setSearchOpen(false); setSearchTerm(''); }}
+              onClick={closeSearchAndRestoreFocus}
               className="group absolute right-0 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
               aria-label="Close search"
             >
